@@ -155,13 +155,16 @@ Use this after development is functionally complete but before DNS or production
 - [ ] GA4 and CallRail scripts load only for the current client.
 - [ ] Phone links and map embeds work.
 
-### SEO QA
-- [ ] `SITE_URL`, canonical tags, Open Graph URLs, sitemap URLs, and robots sitemap all use the production domain.
+### SEO Build and QA (Required Before Cutover)
+
+The developer configures sitemap generation and structured data in the release candidate; the launch owner verifies both before approving DNS or go-live. Mark this gate **HOLD** if either is missing or fails verification. Use the production domain in generated URLs while keeping preview deployments protected or noindexed.
+
+- [ ] **Generate the XML sitemap.** Start with the template’s existing sitemap routes. Include the approved canonical, indexable, published pages and posts in scope. Exclude drafts, redirects, 404s, duplicates, `noindex` pages, and preview URLs. Verify the XML and any child sitemaps load on the release build and sample entries resolve to direct HTTP 200 responses on that build. If the domain still points to the old site, test the same paths on the release build and separately confirm that the XML uses the new site’s preferred production origin.
+- [ ] **Implement structured data (JSON-LD).** Use the shared Astro layout or SEO components and verified client data from Sanity or project configuration. Choose types appropriate to each page (for example, `Organization` or `LocalBusiness` on the homepage as appropriate, and `Service` or `BlogPosting` where applicable). On migrations, inventory legacy markup and carry forward only accurate, relevant data. Do not copy outdated business details or emit duplicate entities or unsupported claims. Inspect the rendered JSON-LD and validate the homepage and one representative URL per applicable page type using Schema Markup Validator; use Google’s Rich Results Test where the markup is eligible. Resolve errors before approval.
+- [ ] **Check production signals.** `SITE_URL`, canonicals, Open Graph URLs, sitemap entries, structured-data URLs and IDs, and the `robots.txt` sitemap directive all use the preferred production origin where applicable. The release configuration must allow crawling of intended indexable routes without exposing preview deployments.
 - [ ] Redirect map tested for old WordPress URLs and no-slash URLs.
-- [ ] Sitemap loads and sampled URLs return 200.
-- [ ] No accidental `Disallow: /`.
 - [ ] Ahrefs or equivalent crawl has no critical 404/internal-link issues, if available.
-- [ ] Schema validates for home and representative inner pages.
+- [ ] Record the approved build or commit, sitemap endpoint, sampled URLs, schema validation results, and launch owner in the client launch notes.
 
 ### Launch Approval
 - [ ] Mark or named approver signs off on staging.
@@ -200,13 +203,14 @@ Use this on launch day.
 - [ ] Phone links use the correct numbers.
 - [ ] CallRail number swap works, if enabled.
 - [ ] GA4 Realtime sees the launch test visit, if enabled.
-- [ ] `/robots.txt`, `/sitemap.xml`, and `/sitemap-index.xml` load on the production domain.
+- [ ] On the live domain, check `/robots.txt` and the sitemap URL it advertises, plus any sitemap index/child files used by the project. Confirm the listed URLs use the preferred production origin and spot-check a few direct HTTP 200 responses.
+- [ ] Recheck live canonical tags and rendered JSON-LD on the homepage and representative page types against the approved release. Verify that the live domain is not unintentionally blocked or noindexed.
 
 ### After Launch
 - [ ] Sanity content edit tested and revalidation confirmed.
 - [ ] Redirect spot-check completed against the redirect map.
 - [ ] Google Business Profile/site links updated if part of scope.
-- [ ] Search Console property/sitemap submitted if access is available.
+- [ ] Submit the verified live sitemap in the correct Search Console property, if access is available. Record the submission or its owner if access is pending.
 - [ ] Ahrefs or equivalent crawl scheduled.
 - [ ] Launch notes recorded: deploy URL, DNS change time, issues, fixes, rollback notes.
 - [ ] Any deferred issues added to `TASKS.md` or the client backlog.
